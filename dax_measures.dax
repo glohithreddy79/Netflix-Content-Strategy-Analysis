@@ -1,0 +1,126 @@
+/*
+Netflix Content Strategy Analysis — DAX
+Create the date table first, then add the measures below.
+Model table names must match the Python output filenames (without .csv).
+*/
+
+-- Calculated date dimension. Uses the available catalog-addition date range.
+dim_date =
+VAR MinDate =
+    MINX ( FILTER ( fact_titles, NOT ISBLANK ( fact_titles[date_added] ) ), fact_titles[date_added] )
+VAR MaxDate =
+    MAXX ( FILTER ( fact_titles, NOT ISBLANK ( fact_titles[date_added] ) ), fact_titles[date_added] )
+RETURN
+    ADDCOLUMNS (
+        CALENDAR ( MinDate, MaxDate ),
+        "Year", YEAR ( [Date] ),
+        "Month Number", MONTH ( [Date] ),
+        "Month", FORMAT ( [Date], "MMM" ),
+        "Year-Month", FORMAT ( [Date], "YYYY-MM" ),
+        "Quarter", "Q" & FORMAT ( [Date], "Q" )
+    )
+
+-- Count unique catalog records in the title-level fact table.
+Total Titles =
+DISTINCTCOUNT ( fact_titles[show_id] )
+
+-- Count unique Movie records.
+Movies =
+CALCULATE ( [Total Titles], fact_titles[type] = "Movie" )
+
+-- Count unique TV Show records.
+TV Shows =
+CALCULATE ( [Total Titles], fact_titles[type] = "TV Show" )
+
+-- Share of the catalog represented by Movies.
+Movie Share =
+DIVIDE ( [Movies], [Total Titles] )
+
+-- Share of the catalog represented by TV Shows.
+TV Show Share =
+DIVIDE ( [TV Shows], [Total Titles] )
+
+-- Count unique titles added during the currently selected date context.
+Titles Added =
+[Total Titles]
+
+-- Count titles added in the prior calendar year for year-over-year comparison.
+Titles Added Previous Year =
+CALCULATE (
+    [Titles Added],
+    DATEADD ( dim_date[Date], -1, YEAR )
+)
+
+-- Percentage change in additions versus the prior year.
+Titles Added YoY % =
+DIVIDE ( [Titles Added] - [Titles Added Previous Year], [Titles Added Previous Year] )
+
+-- Average parsed movie runtime in minutes; TV Show rows are excluded.
+Average Movie Runtime (Minutes) =
+CALCULATE (
+    AVERAGE ( fact_titles[duration_minutes] ),
+    fact_titles[type] = "Movie"
+)
+
+-- Average parsed number of seasons; Movie rows are excluded.
+Average TV Seasons =
+CALCULATE (
+    AVERAGE ( fact_titles[duration_seasons] ),
+    fact_titles[type] = "TV Show"
+)
+
+-- Distinct titles associated with the country selected in dim_country.
+Country Titles =
+DISTINCTCOUNT ( bridge_title_country[show_id] )
+
+-- Distinct titles associated with the genre in the current dim_genre context.
+Genre Titles =
+DISTINCTCOUNT ( bridge_title_genre[show_id] )
+
+-- Returns the most frequently listed genre among titles associated with the selected country.
+-- TREATAS transfers the selected country's title IDs to the genre bridge without bidirectional relationships.
+Top Genre by Selected Country =
+VAR CountryTitleIDs =
+    CALCULATETABLE ( VALUES ( bridge_title_country[show_id] ) )
+VAR GenreCounts =
+    ADDCOLUMNS (
+        ALL ( dim_genre[genre] ),
+        "__TitleCount",
+            CALCULATE (
+                DISTINCTCOUNT ( bridge_title_genre[show_id] ),
+                TREATAS ( CountryTitleIDs, bridge_title_genre[show_id] )
+            )
+    )
+VAR TopGenre =
+    TOPN ( 1, FILTER ( GenreCounts, [__TitleCount] > 0 ), [__TitleCount], DESC, dim_genre[genre], ASC )
+RETURN
+    CONCATENATEX ( TopGenre, dim_genre[genre], ", " )
+
+-- Share of fact rows where director is not available in the source.
+Unknown Director Share =
+DIVIDE (
+    CALCULATE ( [Total Titles], fact_titles[director] = "Unknown" ),
+    [Total Titles]
+)
+
+-- Share of fact rows where cast is not available in the source.
+Unknown Cast Share =
+DIVIDE (
+    CALCULATE ( [Total Titles], fact_titles[cast] = "Unknown" ),
+    [Total Titles]
+)
+
+-- Share of fact rows where country is not available in the source.
+Unknown Country Share =
+DIVIDE (
+    CALCULATE ( [Total Titles], fact_titles[country] = "Unknown" ),
+    [Total Titles]
+)
+
+-- Distinct titles with a valid parsed addition date.
+Titles with Addition Date =
+CALCULATE ( [Total Titles], NOT ISBLANK ( fact_titles[date_added] ) )
+
+-- Count titles released in the selected release year (not the Netflix addition year).
+Titles by Release Year =
+DISTINCTCOUNT ( fact_titles[show_id] )
