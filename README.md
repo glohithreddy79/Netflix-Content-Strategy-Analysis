@@ -176,15 +176,6 @@ The command creates the processed CSV tables and `outputs/analysis_metrics.json`
 - Add a visible note to the report: “Multi-country and multi-genre titles are counted in each associated category.”
 - Populate the five insight placeholders from the generated metrics and the final Power BI visuals.
 
-## Resume-ready project summary
-
-**Netflix Content Strategy Analysis | Power BI, DAX, Python, Pandas**
-
-- Built a four-page Power BI content-strategy report analyzing **[N]** Netflix catalog titles, with KPI tracking for format mix, catalog additions, content ratings, and format characteristics.
-- Developed a reproducible Python cleaning pipeline that parsed dates and durations, documented missing-value treatment, and normalized multi-valued country and genre fields into relational bridge tables.
-- Authored **[N]** DAX measures and interactive country, genre, rating, format, and date filters to surface catalog patterns and support evidence-based content-planning discussions.
-
-Replace every bracketed value with a result from the downloaded dataset and the completed PBIX. Do not claim viewer, revenue, or investment outcomes from this metadata-only source.
 
 ## Limitations
 
