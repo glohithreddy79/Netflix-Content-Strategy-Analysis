@@ -1,6 +1,6 @@
-# Netflix-Content-Strategy-Analysis
-Netflix Content Strategy Analysis using Power BI
+
 # Netflix Content Strategy Analysis
+Netflix Content Strategy Analysis using Power BI
 
 ## Project Overview
 This project analyzes Netflix's content library using Power BI to understand content distribution, genre trends, country-wise availability, and content growth over the years.
