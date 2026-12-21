@@ -45,7 +45,7 @@ This project analyzes Netflix's content library using Power BI to understand con
 
 ## Project Files
 - `Netflix_Dashboard.pbix` – Power BI dashboard file.
-- `Netflix_Dashboard.pdf` – Dashboard export (if available).
+- `Netflix_Dashboard.pdf` – Dashboard export.
 
 ## Dataset
 Netflix Movies and TV Shows dataset obtained from Kaggle.
